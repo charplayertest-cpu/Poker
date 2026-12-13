@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Poker</title>
+<meta name="claude:search" content="Poker is a pass-the-phone card game for groups sharing one phone. Each player privately reveals 4 cards, then the group plays with a 5 or 10 minute timer. Dark, elegant poker-inspired card design with flip and shuffle animations.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#0b0f14;--bg2:#14202b;--gold:#e8c26a;--red:#e5484d;--ink:#111;--txt:#f2efe6;--mut:#8f9aa5;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(circle at 50% 0%,#1c3a33 0,var(--bg) 70%) var(--bg);color:var(--txt);font-family:Georgia,"Times New Roman",serif;overflow:hidden;user-select:none}
+.screen{position:absolute;inset:0;padding:20px;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:18px;overflow-y:auto;padding-top:calc(20px + env(safe-area-inset-top,0px));padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+.screen.on{display:flex;animation:in .45s ease}
+@keyframes in{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+h1{font-size:clamp(44px,14vw,76px);margin:0;letter-spacing:3px;color:var(--gold);text-shadow:0 4px 30px rgba(232,194,106,.35);line-height:1}
+h2{margin:0;font-size:28px}
+p{margin:0;color:var(--mut);line-height:1.5;max-width:340px}
+.btn{font:700 18px system-ui,sans-serif;background:linear-gradient(180deg,#f3d482,#d9a93f);color:#241a00;border:0;border-radius:16px;padding:16px 28px;min-width:240px;box-shadow:0 6px 0 #8a6a1f,0 12px 24px rgba(0,0,0,.4);cursor:pointer;transition:transform .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #8a6a1f}
+.btn.alt{background:#1f2c38;color:var(--txt);box-shadow:0 6px 0 #0c1319,0 12px 24px rgba(0,0,0,.4)}
+.btn.alt:active{box-shadow:0 2px 0 #0c1319}
+.brand{font:900 clamp(30px,11vw,56px) system-ui,sans-serif;letter-spacing:4px;text-transform:uppercase;background:linear-gradient(90deg,#ff9a3c,#ffd23c,#ff6a3c);-webkit-background-clip:text;background-clip:text;color:transparent;margin-top:10px}
+.fan{position:relative;height:130px;width:200px;margin-bottom:6px}
+.fan .card{position:absolute;left:50%;top:0;width:78px;height:112px;margin-left:-39px;transform-origin:50% 130%;animation:fan 3s ease-in-out infinite alternate}
+@keyframes fan{from{transform:rotate(var(--a))}to{transform:rotate(calc(var(--a) * 1.35))}}
+.card{width:84px;height:120px;border-radius:10px;position:relative;perspective:700px}
+.card .in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.3,.8,.3,1)}
+.card.flip .in{transform:rotateY(180deg)}
+.face,.back{position:absolute;inset:0;border-radius:10px;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:0 8px 18px rgba(0,0,0,.5)}
+.back{background:repeating-linear-gradient(45deg,#7a1f2b 0 6px,#5e1621 6px 12px);border:4px solid #f4ecd8}
+.back::after{content:"♠";position:absolute;inset:0;display:grid;place-items:center;font-size:34px;color:rgba(244,236,216,.6)}
+.face{background:#fbf8ef;transform:rotateY(180deg);color:var(--ink);font-family:Georgia,serif}
+.face.r{color:#c4232d}
+.face .c{position:absolute;font-weight:700;font-size:20px;line-height:1;text-align:center}
+.face .c small{display:block;font-size:17px}
+.face .tl{top:6px;left:7px}.face .br{bottom:6px;right:7px;transform:rotate(180deg)}
+.face .mid{position:absolute;inset:0;display:grid;place-items:center;font-size:52px}
+.hand{display:grid;grid-template-columns:repeat(2,auto);gap:16px;justify-content:center}
+.hand .card{width:min(38vw,150px);height:min(53vw,210px)}
+.hand .face .c{font-size:clamp(22px,7vw,32px)}.hand .face .c small{font-size:clamp(18px,6vw,26px)}
+.hand .face .mid{font-size:clamp(56px,18vw,90px)}
+.count{display:flex;align-items:center;gap:24px}
+.count button{width:60px;height:60px;border-radius:50%;border:2px solid var(--gold);background:transparent;color:var(--gold);font-size:32px;cursor:pointer}
+.count b{font:800 80px system-ui,sans-serif;min-width:110px;color:var(--gold)}
+.pill{font:600 13px system-ui;color:var(--mut);border:1px solid #2a3947;border-radius:99px;padding:6px 14px}
+.big{font:800 clamp(70px,24vw,130px) system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--gold)}
+.ring{width:min(78vw,320px);height:min(78vw,320px);border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--gold) var(--p,100%),#1c2833 0);position:relative}
+.ring::before{content:"";position:absolute;inset:12px;border-radius:50%;background:var(--bg2)}
+.ring .big{position:relative;font-size:clamp(56px,19vw,92px)}
+.rank{background:#101820;border:1px solid #243442;border-radius:14px;padding:10px 16px;font:14px system-ui;text-align:left;color:var(--mut);line-height:1.7}
+.rank b{color:var(--gold)}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+#snd{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:12px;z-index:9;width:44px;height:44px;border-radius:50%;border:1px solid #2a3947;background:#101820;color:var(--txt);font-size:20px;cursor:pointer}
+.deckpile{position:relative;width:90px;height:126px}
+.deckpile .card{position:absolute;left:0;top:0}
+</style>
+</head>
+<body>
+<button id="snd" aria-label="Toggle sound">🔊</button>
+
+<section id="menu" class="screen on">
+  <div class="fan" id="fan"></div>
+  <h1>POKER</h1>
+  <p>The one-phone card game. 4 private cards each. Pass, peek, play.</p>
+  <button class="btn" id="play">PLAY</button>
+  <div class="brand">Made by Juice</div>
+</section>
+
+<section id="players" class="screen">
+  <h2>How many players?</h2>
+  <div class="count"><button id="minus">−</button><b id="num">4</b><button id="plus">+</button></div>
+  <p id="deckinfo"></p>
+  <button class="btn" id="deal">DEAL CARDS</button>
+  <button class="btn alt" id="back1">Back</button>
+</section>
+
+<section id="shuffle" class="screen">
+  <h2>Shuffling…</h2>
+  <div class="deckpile" id="pile"></div>
+</section>
+
+<section id="pass" class="screen">
+  <span class="pill" id="rnd1"></span>
+  <h2 id="passTitle"></h2>
+  <p>Make sure nobody else can see the screen.</p>
+  <button class="btn" id="reveal">Reveal My Cards</button>
+</section>
+
+<section id="show" class="screen">
+  <span class="pill" id="who"></span>
+  <div class="hand" id="hand"></div>
+  <button class="btn" id="hide">Hide Cards &amp; Pass Phone</button>
+</section>
+
+<section id="setup" class="screen">
+  <h2>Everyone's ready</h2>
+  <p>Choose the round time.</p>
+  <div class="row"><button class="btn" data-m="5">5 min</button><button class="btn" data-m="10">10 min</button></div>
+  <div class="rank"><b>Hands, weakest → strongest</b><br>1 Single card<br>2 Pair<br>3 Two Pairs<br>4 Three of a Kind<br>5 Full House</div>
+</section>
+
+<section id="timer" class="screen">
+  <span class="pill" id="rnd2"></span>
+  <div class="ring" id="ring"><div class="big" id="clock">5:00</div></div>
+  <button class="btn alt" id="skip">Skip Timer</button>
+</section>
+
+<section id="done" class="screen">
+  <h1 style="font-size:clamp(40px,12vw,64px)">Round<br>Finished</h1>
+  <p>Ready for another one?</p>
+  <button class="btn" id="again">Start New Round</button>
+  <button class="btn alt" id="menuBtn">Main Menu</button>
+</section>
+
+<script>
+(function(){
+var SUITS=[["♥",1],["♦",1],["♣",0],["♠",0]];
+var RANKS=["K","Q","A","J","10","9","8","7","6","5","4","3","2"];
+var n=4,hands=[],cur=0,round=0,endAt=0,total=0,tick=null,soundOn=true,ac=null;
+var $=function(i){return document.getElementById(i)};
+
+function beep(f,d,t){if(!soundOn)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.type=t||"sine";o.frequency.value=f;g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+function click(){beep(520,.08,"triangle")}
+function show(id){document.querySelectorAll(".screen").forEach(function(s){s.classList.remove("on")});$(id).classList.add("on")}
+
+function cardEl(r,s){var red=s[1],d=document.createElement("div");d.className="card";
+d.innerHTML='<div class="in"><div class="back"></div><div class="face'+(red?' r':'')+'"><div class="c tl">'+r+'<small>'+s[0]+'</small></div><div class="mid">'+s[0]+'</div><div class="c br">'+r+'<small>'+s[0]+'</small></div></div></div>';return d}
+
+var fan=$("fan");[-24,-8,8,24].forEach(function(a,i){var c=cardEl(["A","K","Q","J"][i],SUITS[[3,0,1,2][i]]);c.classList.add("flip");c.style.setProperty("--a",a+"deg");fan.appendChild(c)});
+
+function shuf(a){var x=new Uint32Array(1);for(var i=a.length-1;i>0;i--){crypto.getRandomValues(x);var j=x[0]%(i+1);var t=a[i];a[i]=a[j];a[j]=t}return a}
+function updInfo(){$("num").textContent=n;var ranks=RANKS.slice(0,n);$("deckinfo").textContent="Deck: "+(n*4)+" cards ("+ranks.join(", ")+")"}
+
+function deal(){var ranks=RANKS.slice(0,n),deck=[];
+ranks.forEach(function(r){SUITS.forEach(function(s){deck.push([r,s])})});
+shuf(deck);hands=[];for(var i=0;i<n;i++)hands.push(deck.slice(i*4,i*4+4));
+cur=0;round++;
+var p=$("pile");p.innerHTML="";for(var k=0;k<6;k++){var c=cardEl("A",SUITS[3]);c.style.animation="shk .5s ease-in-out "+(k*.05)+"s 3 alternate";p.appendChild(c)}
+show("shuffle");[300,550,800,1050,1300].forEach(function(t){setTimeout(function(){beep(180+Math.random()*120,.07,"square")},t)});
+setTimeout(nextPass,1700)}
+
+function nextPass(){$("rnd1").textContent="Round "+round;$("passTitle").textContent="Player "+(cur+1)+", take the phone.";show("pass")}
+
+$("play").onclick=function(){click();updInfo();show("players")};
+$("back1").onclick=function(){click();show("menu")};
+$("minus").onclick=function(){if(n>2){n--;click();updInfo()}};
+$("plus").onclick=function(){if(n<13){n++;click();updInfo()}};
+$("deal").onclick=function(){click();deal()};
+$("reveal").onclick=function(){
+var h=$("hand");h.innerHTML="";$("who").textContent="Player "+(cur+1)+" · private";
+var cs=hands[cur].map(function(c){var e=cardEl(c[0],c[1]);h.appendChild(e);return e});
+$("hide").textContent=cur===n-1?"Hide Cards & Finish":"Hide Cards & Pass Phone";
+show("show");cs.forEach(function(e,i){setTimeout(function(){e.classList.add("flip");beep(700,.06,"triangle")},350+i*180)})};
+$("hide").onclick=function(){click();$("hand").innerHTML="";cur++;if(cur>=n){show("setup")}else nextPass()};
+
+document.querySelectorAll("[data-m]").forEach(function(b){b.onclick=function(){click();startTimer(+b.dataset.m)}});
+function startTimer(m){total=m*60000;endAt=Date.now()+total;$("rnd2").textContent="Round "+round;show("timer");draw();clearInterval(tick);tick=setInterval(draw,250)}
+function draw(){var left=Math.max(0,endAt-Date.now()),s=Math.ceil(left/1000);
+$("clock").textContent=Math.floor(s/60)+":"+("0"+s%60).slice(-2);
+$("ring").style.setProperty("--p",(left/total*100)+"%");
+if(left<=0)finish(true)}
+function finish(ring){clearInterval(tick);if(ring){beep(880,.3);setTimeout(function(){beep(660,.3)},350);setTimeout(function(){beep(880,.5)},700)}hands=[];show("done")}
+$("skip").onclick=function(){click();finish(false)};
+$("again").onclick=function(){click();deal()};
+$("menuBtn").onclick=function(){click();round=0;show("menu")};
+$("snd").onclick=function(){soundOn=!soundOn;this.textContent=soundOn?"🔊":"🔇";if(soundOn)click()};
+
+var st=document.createElement("style");st.textContent="@keyframes shk{from{transform:translateX(-34px) rotate(-8deg)}to{transform:translateX(34px) rotate(8deg)}}";document.head.appendChild(st);
+updInfo();
+})();
+</script>
+</body>
+</html>
